@@ -445,6 +445,12 @@ body.mapOpen {
 
 }
 
+/* 按楼层排列，保留原分区链接 */
+:is(#zones,#places) button:nth-child(2) { order: 1 }
+:is(#zones,#places) button:nth-child(n+5) { order: 2 }
+#zones button:nth-child(2) br { display: block }
+@media(max-width:620px){#zones button:nth-child(-n+4) span{min-height:2.8em}}
+
 </style>
 <div class="backdrop" aria-hidden="true"></div>
 <main>
@@ -721,16 +727,16 @@ document.querySelector('#edit').onclick = () => {
       ]
     },
     {
-      title:'教学楼三楼',w:1564,h:510,size:[187,166,47],
-      labels:[['教学楼三楼',782,136,680,126,87]],
+      title:'生活楼三楼食堂入口',w:2272,h:580,size:[272,200,65],
+      labels:[['食堂入口',1177,188,300,130,66],['生活楼三楼',1136,444,780,148,100]],
       stalls:[
-        ['FIRST|机器人社',0,289,353],['自然科学|研究社',0,498,357],['Infini|芭蕾社',0,706,353],
-        ['分台1',3,915,353],['七（1）|班',2,1124,353],['中国|象棋社',0,1331,353]
+        ['FIRST|机器人社',0,275,188],['自然科学|研究社',0,576,194],['Infini|芭蕾社',0,878,194],
+        ['分台1',3,1480,188],['七（1）|班',2,1781,194],['中国|象棋社',0,2082,188]
       ]
     },
     {
-      title:'体育馆一楼',w:1652,h:800,size:[146,146,40],
-      labels:[['食堂入口',815,80,300,109,58],['体育馆一楼',820,405,660,135,90]],
+      title:'生活楼一楼',w:1652,h:800,size:[146,146,40],
+      labels:[['食堂入口',815,80,300,109,58],['生活楼一楼',820,405,660,135,90]],
       stalls:[
         ['艺创社',0,66,85],['语言|学社',0,227,85],['摄影社',0,400,85],['纪检部',1,571,85],
         ['模联社',0,1074,85],['游泳社',0,1254,85],['2810',2,1416,85],['宣传部',1,1577,85],
@@ -739,8 +745,8 @@ document.querySelector('#edit').onclick = () => {
       ]
     },
     {
-      title:'体育馆二楼',w:1630,h:578,size:[146,148,40],
-      labels:[['食堂入口',807,78,300,109,58],['体育馆二楼',811,404,660,135,90]],
+      title:'生活楼二楼',w:1630,h:578,size:[146,148,40],
+      labels:[['食堂入口',807,78,300,109,58],['生活楼二楼',811,404,660,135,90]],
       stalls:[
         ['九（2）|班',2,58,83],['一期|一会|话剧社',0,219,96,146,173],['赛智社',0,393,83],['科幻社',0,563,83],
         ['科协|基金会',1,1066,83],['校图|书馆|志服队',1,1246,96,146,173],['志服部',1,1408,83],['分台2',3,1569,83]
@@ -789,12 +795,12 @@ document.querySelector('#edit').onclick = () => {
   const colors = ['#ad4228','#455c82','#92570c','#21665b'];
   const ink = type => 'style="--ink:'+colors[type]+'"';
   const tabs = areas.map(a=>a.title.split(" · ")[0]);
-  const symbols = ['books','books','gym','gym','piano','admin','school','school'];
+  const symbols = ['books','gym','gym','gym','piano','admin','school','school'];
   $('zones').innerHTML = areas.map((a,i) =>
-    `<button aria-label="${a.title}"><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace(/(一楼|二楼|三楼|教学楼)$/,'<br>$1')}</span></button>`).join('');
+    `<button aria-label="${a.title}"><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口").replace(/(一楼|二楼|三楼|教学楼)$/,'<br>$1')}</span></button>`).join('');
   const points = [
-    [350,922,346,764],[350,922,346,639],
-    [718,929,759,764],[718,929,759,639],[255,932,151,1020],[920,779,854,1120],
+    [350,922,346,764],[718,929,718,560],
+    [718,929,718,802],[718,929,718,681],[255,932,151,1020],[920,779,854,1120],
     [301,1116,265,1250],[437,1117,567,1250]
   ];
   $('locations').innerHTML = points.map(([x,y,lx,ly],i)=>{
@@ -813,7 +819,7 @@ document.querySelector('#edit').onclick = () => {
       </g></g>`;
   }).join('');
   $('places').innerHTML = areas.map((a,i)=>
-    `<button><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i]}<small>${i===0?"漂流书吧<br>":""}${a.stalls.length} 个摊位</small></span></button>`).join('');
+    `<button><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口")}<small>${i===0?"漂流书吧<br>":""}${a.stalls.length} 个摊位</small></span></button>`).join('');
   $('whole').onclick = ()=>{
     const full = $('whole').getAttribute('aria-pressed')!=='true';
     $('whole').setAttribute('aria-pressed',full);
@@ -959,7 +965,7 @@ document.querySelector('#edit').onclick = () => {
     if (!q) return;
     areas.forEach((a,z)=>a.stalls.forEach((item,i)=>{
       const alias = {'模法社':'模拟法庭社','专化社':'专攻化学实验社','电音社':'电子音乐社'};
-      const building = item[7] ? a.title : '';
+      const building = item[7] || z===1 || z===2 || z===3 ? a.title : '';
       if (!normalize(nameOf(item)+building+(alias[item[0]]||'')).includes(q)) return;
       const button = document.createElement('button');
       button.innerHTML = `<span>${nameOf(item)}</span><small>${a.title}</small>`;
