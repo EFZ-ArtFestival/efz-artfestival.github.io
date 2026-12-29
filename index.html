@@ -457,9 +457,6 @@ body.mapOpen {
 #weather button {flex:1;min-width:0;gap:8px;color:#843422;border:1px solid #a65b4059;background:#fff9ef;border-radius:6px;font:16px var(--book);min-height:44px}
 #weather button[aria-pressed=true],#weather button:hover {background:#893523;color:#fff6de}
 #weather svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-#weather.choosing {margin-top:clamp(32px,8vh,88px)}
-#weather.choosing button {flex-direction:column;padding:24px 2px;font-size:20px}
-#weather.choosing svg {width:40px;height:40px;margin-bottom:6px}
 @media(max-width:620px){[data-weather=sun] #zones {grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #mapDate {font-family:var(--book)}
@@ -1103,22 +1100,21 @@ document.querySelector('#edit').onclick = () => {
     };
   }
   function view() {
-    const hash = location.hash.replace(/^#map-([1-8])$/, '#map-rain-$1');
+    const hash = location.hash==='#map' ? '#map-sun' : location.hash.replace(/^#map-([1-8])$/, '#map-rain-$1');
     const match = hash.match(/^#map-(sun|rain)(?:-([1-8]))?$/);
     const mode = match?.[1];
     const detail = Number(match?.[2]);
-    const open = hash==='#map' || !!mode;
+    const open = !!mode;
     guide.hidden = !open;
     $('ticketView').hidden = open;
     document.body.classList.toggle('mapOpen',open);
     $('showMap').setAttribute('aria-pressed',open);
     $('showTicket').setAttribute('aria-pressed',!open);
     if (open) {
-      $('weather').classList.toggle('choosing',!mode);
       for (const b of $('weather').querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.mode===mode);
-      if (mode && route!=='#map-'+mode) switchMap(mode);
+      if (route!=='#map-'+mode) switchMap(mode);
       if (detail>areas?.length) { location.replace(route); return; }
-      $('overview').hidden = !mode || !!detail;
+      $('overview').hidden = !!detail;
       $('booths').hidden = !detail;
       $('mapDate').hidden = !!detail;
       $('backMap').hidden = !detail;
@@ -1133,13 +1129,11 @@ document.querySelector('#edit').onclick = () => {
     window.scrollTo(0,0);
   }
   $('showTicket').onclick = () => location.hash = '';
-  $('showMap').onclick = () => location.hash = 'map';
+  $('showMap').onclick = () => location.hash = 'map-sun';
   $('backMap').onclick = () => {
     history.replaceState(null,'',route);
     view();
   };
-  // 旧版分享的通用地图链接也从邀请函进入，指定方案的链接仍可直达。
-  if (location.hash==='#map') history.replaceState(null,'',location.pathname+location.search);
   window.addEventListener('hashchange',view);
   window.addEventListener('resize',draw);
   document.fonts.addEventListener('loadingdone',fitText);
