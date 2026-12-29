@@ -1134,6 +1134,10 @@ document.querySelector('#edit').onclick = () => {
     history.replaceState(null,'',route);
     view();
   };
+  // 仅在文档首次加载或刷新时清除旧地图路径，站内切换仍使用 hash。
+  if (/^#map(?:-|$)/.test(location.hash)) {
+    history.replaceState(null,'',location.pathname+location.search);
+  }
   window.addEventListener('hashchange',view);
   window.addEventListener('resize',draw);
   document.fonts.addEventListener('loadingdone',fitText);
