@@ -446,10 +446,25 @@ body.mapOpen {
 }
 
 /* 按楼层排列，保留原分区链接 */
-:is(#zones,#places) button:nth-child(2) { order: 1 }
-:is(#zones,#places) button:nth-child(n+5) { order: 2 }
-#zones button:nth-child(2) br { display: block }
-@media(max-width:620px){#zones button:nth-child(-n+4) span{min-height:2.8em}}
+[data-weather=rain] :is(#zones,#places) button:nth-child(2) { order: 1 }
+[data-weather=rain] :is(#zones,#places) button:nth-child(n+5) { order: 2 }
+[data-weather=rain] #zones button:nth-child(2) br { display: block }
+@media(max-width:620px){[data-weather=rain] #zones button:nth-child(-n+4) span{min-height:2.8em}}
+
+[data-weather=sun] #zones {grid-template-columns:repeat(6,minmax(0,1fr))}
+#weather {margin:16px auto 0; width:min(560px,92%);text-align:center;font-family:var(--book)}
+#weather div {display:flex;gap:10px}
+#weather button {flex:1;min-width:0;gap:8px;color:#843422;border:1px solid #a65b4059;background:#fff9ef;border-radius:6px;font:16px var(--book);min-height:44px}
+#weather button[aria-pressed=true],#weather button:hover {background:#893523;color:#fff6de}
+#weather svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#weather:not(.choosing) :is(h2,p,small){display:none}
+#weather.choosing {margin-top:clamp(32px,8vh,88px)}
+#weather h2 {font:24px var(--book);margin:0}
+#weather p {font:13px/1.7 var(--body);margin:12px 0 25px;color:#745749}
+#weather.choosing button {flex-direction:column;padding:24px 2px;font-size:20px}
+#weather.choosing svg {width:40px;height:40px;margin-bottom:6px}
+#weather small {font:clamp(11px,3.2vw,14px)/1.9 var(--body)}
+@media(max-width:620px){[data-weather=sun] #zones {grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 </style>
 <div class="backdrop" aria-hidden="true"></div>
@@ -502,7 +517,15 @@ body.mapOpen {
       <p id="mapDate">游园地图　·　2026.12.30</p>
       <button id="backMap" hidden><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-left" > <path stroke="none" d="M0 0h24v24H0z" fill="none"/> <path d="M5 12l14 0" /> <path d="M5 12l6 6" /> <path d="M5 12l6 -6" /> </svg>返回游园地图</button>
     </header>
-    <div id="overview" hidden>
+    <section id="weather" aria-label="选择游园方案">
+      <h2>今天按哪套地图游园？</h2>
+      <p>请按学校当天通知选择，两个方案的摊位位置不同。</p>
+      <div>
+        <button data-mode="sun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg>晴天方案<small>室内＋室外<br>主会场广场、金钥匙等</small></button>
+        <button data-mode="rain"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17a13 13 0 0 1 26 0Q25 13 21 17Q16 13 11 17Q7 13 3 17ZM16 2v2m0 11v11a3 3 0 0 0 6 0"/></svg>雨天方案<small>室内<br>生活楼、南北教学楼等</small></button>
+      </div>
+    </section>
+    <div id="overview"  hidden>
       <div id="campusSearch"></div>
       <div class="mapSheet">
         <div class="mapTools">
@@ -717,7 +740,7 @@ document.querySelector('#edit').onclick = () => {
     ['2907',385,['2807',2],['推理社',0]],['2908',861,['新闻部',1],['体育部',1]],
     ['2909',1338,['模法社',0],['专化社',0]],['2910',1814,['2910',2],['学习部',1]]
   ];
-  const areas = [
+  const indoor = [
     {
       title:'教学楼一楼 · 漂流书吧',w:2296,h:762,size:[310,154,65],
       labels:[['漂流书吧',1128,3,480,106,75],['教学楼一楼',1145,401,870,138,101]],
@@ -772,6 +795,60 @@ document.querySelector('#edit').onclick = () => {
       };
     })
   ];
+  const outdoor = [
+    {
+      title:'主会场广场', w:2060, h:1162, size:[82,112,27],
+      labels:[
+        ['女寝',1030,78,480,134,47],['北教学楼',1030,1065,620,152,47],
+        ['风|雨|长|廊',480,566,150,620,48],['通|道',1678,897,78,135,34],
+        ['草丛',1150,585,182,110,36],['下沉式广场',1490,581,435,145,40]
+      ],
+      stalls:[
+        ['晨晖|爱乐社',0,56,313],['推理社',0,145,317],['电子|音乐社',0,240,317],['技术|顾问',1,339,317],
+        ['分台 2',3,672,216,164],['外联部',1,817,219],['一期|一会|话剧社',0,912,219],['赛智社',0,1009,219],
+        ['科幻社',0,1201,219],['科协|基金会',1,1299,219,76],['校图书馆|&漂流书吧|志愿队',1,1393,219,102],
+        ['志服部',1,1583,219],['专攻|化学|实验社',0,1770,219],['天文社',0,1863,215],
+        ['ACG|社',0,1987,488],['心理社',0,1987,673],
+        ['2910',2,145,807],['自然|科学|研究社',0,240,807],['体育部',1,335,858,82,180],
+        ['艺创社',0,625,905],['垂虹|书画社',0,721,905],['方舟|文学社',0,817,905],
+        ['涟译|翻译社',0,910,905],['TIE|脱口|秀社',0,1006,905],['新闻部',1,1201,905],
+        ['纪检部',1,1302,905],['2807',2,1393,905],['模拟|法庭社',0,1583,905],
+        ['生物|化学社',0,1770,905],['分台 1',3,1863,905],
+        ['总台',3,801,586,140,160,40],['大型活动部|&主席团',1,962,587,168,80,26]
+      ]
+    },
+    {
+      title:'体育馆—食堂', w:2052,h:1154, size:[282,150,74],
+      labels:[['体育馆',190,575,360,210,92],['食堂',1841,575,380,210,92],['食|堂|入|口',1492,582,260,316,56]],
+      stalls:[
+        ['2909',2,529,277],['宣传部',1,529,478],['学服部',1,529,657],['Vocaloid|社',0,529,864],
+        ['语言学社',0,1463,87],['摄影社',0,1463,291],['游泳社',0,1463,874],['2810',2,1463,1055]
+      ]
+    },
+    {
+      title:'金钥匙区', w:1268,h:722, size:[286,110,45],
+      labels:[['晨晖路门',613,48,292,90,48],['金|钥|匙',646,474,216,346,82]],
+      stalls:[
+        ['FIRST|机器人社',0,220,193],['Infini 芭蕾社',0,220,336],['分台 3',3,220,472],['模联社',0,220,602],
+        ['七（1）班',2,1100,193],['中国象棋社',0,1100,336],['学习部',1,1100,479],['剑道社',0,1100,602]
+      ]
+    },
+    {
+      title:'一楼漂流书吧',w:2302,h:692,size:[392,184,92],
+      labels:[['一楼漂流书吧',1160,16,1100,185,108]],
+      stalls:[['桥牌社',0,941,307],['非遗社',0,1379,307],['2809',2,375,619],['EFZTV',0,1096,620],['校友',3,1805,620]]
+    },
+    {
+      title:'钢琴大厅',w:796,h:700,size:[242,242,60],
+      labels:[['钢琴大厅',395,277,560,180,90]],
+      stalls:[['vortex',0,394,551]]
+    },
+    {
+      title:'行政楼',w:796,h:700,size:[242,242,60],
+      labels:[['行政楼',398,277,560,180,90]],
+      stalls:[['国际部',2,398,551]]
+    }
+  ];
   const icons = {
     school: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0MCIgdmlld0JveD0iMCAwIDIwMCAxNzAiPgo8ZGVmcz4KPHBhdHRlcm4gaWQ9ImgiIHdpZHRoPSI1IiBoZWlnaHQ9IjUiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSgzMikiPjxwYXRoIGQ9Ik0xIDBWNSIgc3Ryb2tlPSIjMzUyZDI2IiBzdHJva2Utd2lkdGg9IjEuMyIvPjwvcGF0dGVybj4KPGcgaWQ9IndpbiI+PHBhdGggZmlsbD0idXJsKCNoKSIgZD0iTTAgMEgyM1YxNkgwWiIvPjxwYXRoIGQ9Ik02IDB2MTZNMTYgMHYxNk0wIDVoMjMiLz48L2c+CjxnIGlkPSJyb3ciPjx1c2UgeGxpbms6aHJlZj0iI3dpbiIvPjx1c2UgeGxpbms6aHJlZj0iI3dpbiIgeD0iMzAiLz48dXNlIHhsaW5rOmhyZWY9IiN3aW4iIHg9IjcxIi8+PHVzZSB4bGluazpocmVmPSIjd2luIiB4PSIxMDEiLz48L2c+CjwvZGVmcz4KPGcgc3Ryb2tlPSIjMzcyYzI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMy41Ij4KPHBhdGggZD0iTTcgMzNMMTQ2IDIybDQ0IDIzdjkwbC00NCAxM0w3IDEzOFpNNyA0MGwxMzktMTEgNDMgMjJNMTQ2IDIzdjEyNE03MyAzNmwxIDEwNk03OSAzNmwxIDEwNSIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNCA0OSkgc2tld1koLTMpIiBzdHJva2Utd2lkdGg9IjIuMSI+PHVzZSB4bGluazpocmVmPSIjcm93Ii8+PHVzZSB4bGluazpocmVmPSIjcm93IiB5PSIyNCIvPjx1c2UgeGxpbms6aHJlZj0iI3JvdyIgeT0iNDgiLz48dXNlIHhsaW5rOmhyZWY9IiNyb3ciIHk9IjcyIi8+PC9nPgo8cGF0aCBmaWxsPSJ1cmwoI2gpIiBkPSJNMTQ3IDMwbDQyIDIxdjgzbC00MiAxM1oiLz4KPHBhdGggZmlsbD0iI2ZiZjFkZCIgZD0iTTEwNSAxMDFsNDctMyA0NSAxNHYzMGwtNDYtMTQtNDYgMloiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMTA1IDEwOGw0Ny0zIDQ0IDE0bS04MS0xMXYyMW0xMi0yMnYyMm0xMi0yMnYyMW0xMy0yOXYyOW0xMS0xOXYyMm0xMS0xOXYyM20xMi0yMHYyM00yMCAzMXYtNmwxOS0ydjZtNjYtNXYtNmwxOS0ydjdNNCAxNDFsMTM0IDEwIi8+CjwvZz48L3N2Zz4NCg==',
     plaza: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTcwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLohb7po57lub/lnLoiPgogICAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iaCIgd2lkdGg9IjUiIGhlaWdodD0iNSIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgcGF0dGVyblRyYW5zZm9ybT0icm90YXRlKDMwKSI+PHBhdGggZD0iTTEgMFY1IiBzdHJva2U9IiMzMDJmMmMiIHN0cm9rZS13aWR0aD0iMS4zIi8+PC9wYXR0ZXJuPgogICAgPGZpbHRlciBpZD0iZjAtMCIgeD0iLTEwJSIgeT0iLTEwJSIgd2lkdGg9IjEyMCUiIGhlaWdodD0iMTIwJSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KICAgIDxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjMzIiBudW1PY3RhdmVzPSIzIiBzZWVkPSIxNSIgcmVzdWx0PSJub2lzZSIvPgogICAgPGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9Im5vaXNlIiB4Q2hhbm5lbFNlbGVjdG9yPSJSIiB5Q2hhbm5lbFNlbGVjdG9yPSJHIiBzY2FsZT0iMi4wMzciIHJlc3VsdD0iZWRnZSIvPgogICAgPGZlQ29sb3JNYXRyaXggaW49Im5vaXNlIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwICAwIDAgMCAwIDAgIDAgMCAwIDAgMCAgMCAwIDAgMi4zIDAuMTciIHJlc3VsdD0iZ3JhaW4iLz4KICAgIDxmZUNvbXBvc2l0ZSBpbj0iZWRnZSIgaW4yPSJncmFpbiIgb3BlcmF0b3I9ImluIi8+CiAgICA8L2ZpbHRlcj48L2RlZnM+PGcgZmlsdGVyPSJ1cmwoI2YwLTApIj48cGF0aCBkPSJNNTMgMzhMODEgNjRNODEgNDFMOTQgNjBNMTA4IDQxTDEwOSA1OU0xMjEgNDlMMTM3IDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMDJmMmMiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBmaWxsPSIjMzAyZjJjIiBkPSJNMTMgMTFRMzIgMTEgNDIgMzBMNTMgMzRRNTYgMzAgNjMgMzVMNzAgMzRMNjUgMzhRNTkgNDQgNDQgMzlMMjggMzZMNDIgMzVRMjggMzIgMTMgMTFaTTYwIDE0UTc2IDE5IDc3IDM0TDg1IDM5UTg4IDM1IDk0IDQwTDk5IDQxTDk0IDQzUTg3IDQ5IDc1IDQyTDY1IDQxTDc0IDM5UTY1IDMzIDYwIDE0Wk04OSAyMVExMDIgMjcgMTA1IDM3UTEwNSAyNiAxMTQgMTlRMTE5IDM2IDExMSA0MUwxMTkgNDZRMTIzIDQyIDEyOCA0N0wxMzIgNDlMMTI0IDUxUTExNCA1MSAxMDcgNDZMOTggNDZMMTA0IDQyUTk1IDM5IDg5IDIxWiIgZmlsbC1ydWxlPSJldmVub2RkIi8+PGVsbGlwc2UgY3g9IjExMSIgY3k9Ijk5IiByeD0iNDciIHJ5PSI0NyIgc3Ryb2tlPSIjMzAyZjJjIiBzdHJva2Utd2lkdGg9IjMuNCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02NCA5N1E2MiA2NyA5NSA1NU0xMzkgNjJRMTYyIDc4IDE1NiAxMDlNMTIxIDU2TDEzMyA1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzAyZjJjIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZmlsbD0idXJsKCNoKSIgZD0iTTcxIDEwOVE5OCAxNTEgMTQzIDEwOFExNTYgOTYgMTU1IDg1UTE2OCAxMzEgMTE5IDE0NVE4MyAxNDkgNzEgMTA5IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48cGF0aCBkPSJNNzkgNjRMODkgNjIgOTQgNjggMTAwIDYyIDEwNyA2MCAxMDQgNjcgOTkgNzEgMTAxIDc2IDk0IDgwIDkwIDkwIDgyIDkyIDc5IDk5IDcyIDk0IDcyIDg2IDc2IDgyIDczIDc3Wk05MiA5NUwxMDQgOTEgMTE0IDk0IDEyMiA5MSAxMjUgOTYgMTM3IDk4IDEzNSAxMDIgMTI0IDEwMiAxMTcgMTAwIDExMiAxMDQgMTAzIDk5IDk4IDEwNyA5MyAxMDJaTTExNCAxMTlMMTI3IDExNCAxMzIgMTA4IDEzNyAxMTcgMTQzIDEyMyAxMzYgMTMyIDEyNiAxMjcgMTE1IDEzMVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMwMmYyYyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNOTQgMTQzTDkwIDE1MUwxMzMgMTUwTDEyOCAxNDNNNzYgMTU0TDE0NiAxNTNNNjQgMTIwTDY5IDEyNU0xMzggMTQ0TDE0NyAxMzRNODcgNzlMODMgODNNMTAwIDg0TDk5IDg3TTExOSA4NEwxMjggNzciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMwMmYyYyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik02OCAxNTRMNTIgMTU1TTE0MiAxNTZMMTU0IDE1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzAyZjJjIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPg==',
@@ -784,42 +861,81 @@ document.querySelector('#edit').onclick = () => {
   function art(name,x,y,w,h) {
     return `<image href="${icons[name]}" x="${x}" y="${y}" width="${w}" height="${h}" aria-hidden="true"/>`;
   }
-  const landscapes = [
+  const indoorArt = [
     art('books',530,326,200,142), '',
     art('gym',342,324,198,159),art('gym',333,322,198,159),
     art('piano',514,547,250,146),art('admin',238,-52,320,272), '', ''
+  ];
+  const outdoorArt = [
+    `<path class="lawn" d="M0-116H2060V391Q1931 401 1931 309V185Q1931 145 1875 145H640Q577 145 566 195H393Q382 151 338 151Q113 150 0 221ZM0 916Q101 972 334 972H1931V871Q1931 760 2060 766V1278H0Z"/>
+    <path class="walk" d="M393 150H566V972H393ZM1637 823H1720V972H1637Z"/>
+    <path class="rail" d="M412 156V966M547 156V966"/>
+    <path class="paving" d="M744 407H1636a174 174 0 0 1 0 348H744a174 174 0 0 1 0-348Z"/>
+    <path class="steps" d="M1251 479H1641a102 102 0 0 1 0 204H1251Z"/>
+    <path class="steps" d="M1251 496H1641a85 85 0 0 1 0 170H1251Z"/>
+    <path class="steps" d="M1251 513H1641a68 68 0 0 1 0 136H1251Z"/>
+    <path class="lawn" d="M1048 508Q1140 482 1251 506V660Q1120 685 1048 661Z"/>
+    ${art('key',34,432,302,280)}`,
+    `<path class="lawn" d="M0 0H382V1154H0ZM1631 0H2052V1154H1631Z"/>
+    <path class="walk" d="M1352 420H1631V745H1352Z"/>
+    <path class="rail" d="M363 0V1154M1650 0V1154"/>
+    ${art('gym',5,142,372,325)}`,
+    `<path class="lawn" d="M0 0H436V84H0ZM799 0H1268V84H799Z"/>
+    <path class="walk" d="M441 0H794V96H441Z"/>
+    ${art('key',527,109,232,197)}`,
+    art('books',122,-44,430,358),
+    art('piano',239,-46,309,263),
+    art('admin',238,-52,320,272)
   ];
   const nameOf = item => (item[7] ? item[7]+'教室 · ' : '') + item[0].replace('街舞社|','街舞社 · ').replaceAll('|','');
   const number = i => String(i+1).padStart(2,'0');
   let zone = 0, selected = -1, enlarged = false;
   const colors = ['#ad4228','#455c82','#92570c','#21665b'];
   const ink = type => 'style="--ink:'+colors[type]+'"';
-  const tabs = areas.map(a=>a.title.split(" · ")[0]);
-  const symbols = ['books','gym','gym','gym','piano','admin','school','school'];
-  $('zones').innerHTML = areas.map((a,i) =>
-    `<button aria-label="${a.title}"><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口").replace(/(一楼|二楼|三楼|教学楼)$/,'<br>$1')}</span></button>`).join('');
-  const points = [
-    [350,922,346,764],[718,929,718,560],
-    [718,929,718,802],[718,929,718,681],[255,932,151,1020],[920,779,854,1120],
-    [301,1116,265,1250],[437,1117,567,1250]
-  ];
-  $('locations').innerHTML = points.map(([x,y,lx,ly],i)=>{
-    const w = tabs[i].length*40+78;
-    const shared = i===1 || i===3;
-    return `<g role="button" tabindex="0" aria-label="${tabs[i]}">
-      <g pointer-events="none" opacity="${shared?0:1}"><path d="M${x} ${y}L${lx} ${ly}" stroke="#fff8e6" stroke-width="11"/>
-      <path d="M${x} ${y}L${lx} ${ly}" stroke="#8b311e" stroke-width="5"/>
-      <circle cx="${x}" cy="${y}" r="16" fill="#ad3921" stroke="#fff9e8" stroke-width="6"/></g>
-      <circle pointer-events="${shared?'none':'all'}" cx="${x}" cy="${y}" r="34" fill="transparent"/>
-      <g transform="translate(${lx} ${ly})">
-        <rect x="${-w/2}" y="-60" width="${w}" height="120" fill="transparent"/>
-        <rect class="plaque" x="${-w/2}" y="-41" width="${w}" height="82" rx="10"/>
-        <text text-anchor="middle" x="-13" y="14">${tabs[i]}</text>
-        <path d="M${w/2-35} -11l11 11 -11 11" stroke="#ffebbf" fill="none" stroke-width="5"/>
-      </g></g>`;
-  }).join('');
-  $('places').innerHTML = areas.map((a,i)=>
-    `<button><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口")}<small>${i===0?"漂流书吧<br>":""}${a.stalls.length} 个摊位</small></span></button>`).join('');
+  let areas, landscapes, sun, route;
+  function switchMap(mode) {
+    sun = mode==='sun';
+    route = '#map-'+mode;
+    areas = sun ? outdoor : indoor;
+    landscapes = sun ? outdoorArt : indoorArt;
+    guide.dataset.weather = mode;
+    zone = 0;
+    selected = -1;
+    enlarged = false;
+    if ($('whole').getAttribute('aria-pressed')==='true') $('whole').click();
+    const tabs = sun ? ['主会场','体育馆食堂','金钥匙','漂流书吧','钢琴大厅','行政楼'] : areas.map(a=>a.title.split(" · ")[0]);
+    const symbols = sun ? ['plaza','gym','key','books','piano','admin'] : ['books','gym','gym','gym','piano','admin','school','school'];
+    $('zones').innerHTML = areas.map((a,i) =>
+      `<button aria-label="${a.title}"><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口").replace(/(一楼|二楼|三楼|教学楼)$/,'<br>$1')}</span></button>`).join('');
+    const points = sun ? [
+      [524,1045,567,1196], [718,929,795,1066], [184,912,127,746],
+      [350,922,411,746], [255,932,220,1095], [920,779,864,622]
+    ] : [
+      [350,922,346,764],[718,929,718,560],
+      [718,929,718,802],[718,929,718,681],[255,932,151,1020],[920,779,854,1120],
+      [301,1116,265,1250],[437,1117,567,1250]
+    ];
+    $('locations').innerHTML = points.map(([x,y,lx,ly],i)=>{
+      const w = tabs[i].length*40+78;
+      const shared = !sun && (i===1 || i===3);
+      return `<g role="button" tabindex="0" aria-label="${tabs[i]}">
+        <g pointer-events="none" opacity="${shared?0:1}"><path d="M${x} ${y}L${lx} ${ly}" stroke="#fff8e6" stroke-width="11"/>
+        <path d="M${x} ${y}L${lx} ${ly}" stroke="#8b311e" stroke-width="5"/>
+        <circle cx="${x}" cy="${y}" r="16" fill="#ad3921" stroke="#fff9e8" stroke-width="6"/></g>
+        <circle pointer-events="${shared?'none':'all'}" cx="${x}" cy="${y}" r="34" fill="transparent"/>
+        <g transform="translate(${lx} ${ly})">
+          <rect x="${-w/2}" y="-60" width="${w}" height="120" fill="transparent"/>
+          <rect class="plaque" x="${-w/2}" y="-41" width="${w}" height="82" rx="10"/>
+          <text text-anchor="middle" x="-13" y="14">${tabs[i]}</text>
+          <path d="M${w/2-35} -11l11 11 -11 11" stroke="#ffebbf" fill="none" stroke-width="5"/>
+        </g></g>`;
+    }).join('');
+    $('places').innerHTML = areas.map((a,i)=>
+      `<button><img alt="" src="${icons[symbols[i]]}"><span>${tabs[i].replace("三楼食堂入口","三楼<br>食堂入口")}<small>${!sun && i===0?"漂流书吧<br>":""}${a.stalls.length} 个摊位</small></span></button>`).join('');
+    for (const nav of ['zones','locations','places']) {
+      Array.from($(nav).children).forEach((button,i)=>button.onclick=()=>enter(i));
+    }
+  }
   $('whole').onclick = ()=>{
     const full = $('whole').getAttribute('aria-pressed')!=='true';
     $('whole').setAttribute('aria-pressed',full);
@@ -859,10 +975,10 @@ document.querySelector('#edit').onclick = () => {
     if (guide.hidden || $('booths').hidden) return;
     const a = areas[zone], [w,h,font] = a.size;
     const available = viewport.clientWidth;
-    const compact = (zone===2 || zone===3) && !enlarged && available < 690;
-    const bleed = [90,18,55,55,0,102,42,42][zone], pad = 48;
-    const width = enlarged ? Math.max(available*1.6, zone===2 || zone===3 || zone>=6 ? 1060 : 780)
-      : Math.min(available,zone===5 ? 416 : zone===4 ? 680 : 1190);
+    const compact = !enlarged && (sun ? zone===0 && available<900 : (zone===2 || zone===3) && available<690);
+    const bleed = (sun ? [8,28,0,132,102,102] : [90,18,55,55,0,102,42,42])[zone], pad = sun ? 0 : 48;
+    const width = enlarged ? Math.max(available*1.6, sun ? (zone===0 ? 1650 : 780) : zone===2 || zone===3 || zone>=6 ? 1060 : 780)
+      : Math.min(available,sun ? [Infinity,1000,890,1090,416,416][zone] : zone===5 ? 416 : zone===4 ? 680 : 1190);
     plan.style.width = width+'px';
     plan.style.height = width*(a.h+bleed*2)/(a.w+2*pad)+'px';
     plan.setAttribute('viewBox',`${-pad} ${-bleed} ${a.w+2*pad} ${a.h+bleed*2}`);
@@ -908,18 +1024,15 @@ document.querySelector('#edit').onclick = () => {
   }
   function locate(i) {
     selected = i;
-    if ((zone===2 || zone===3 || zone>=6) && viewport.clientWidth<690) enlarged = true;
+    if (sun ? zone===0 && viewport.clientWidth<900 : (zone===2 || zone===3 || zone>=6) && viewport.clientWidth<690) enlarged = true;
     draw();
     if ($('zoom').getBoundingClientRect().top<0 || $('detail').getBoundingClientRect().bottom>innerHeight)
       viewport.scrollIntoView({block:'center'});
   }
   function enter(z) {
-    if ($('booths').hidden) history.pushState(null,'','#map-'+(z+1));
-    else history.replaceState(null,'','#map-'+(z+1));
+    if ($('booths').hidden) history.pushState(null,'',route+'-'+(z+1));
+    else history.replaceState(null,'',route+'-'+(z+1));
     view();
-  }
-  for (const nav of ['zones','locations','places']) {
-    Array.from($(nav).children).forEach((button,i)=>button.onclick=()=>enter(i));
   }
   $('locations').onkeydown = e=>{
     if (e.key==='Enter' || e.key===' ') { e.preventDefault(); e.target.onclick(); }
@@ -965,7 +1078,7 @@ document.querySelector('#edit').onclick = () => {
     if (!q) return;
     areas.forEach((a,z)=>a.stalls.forEach((item,i)=>{
       const alias = {'模法社':'模拟法庭社','专化社':'专攻化学实验社','电音社':'电子音乐社'};
-      const building = item[7] || z===1 || z===2 || z===3 ? a.title : '';
+      const building = a.title;
       if (!normalize(nameOf(item)+building+(alias[item[0]]||'')).includes(q)) return;
       const button = document.createElement('button');
       button.innerHTML = `<span>${nameOf(item)}</span><small>${a.title}</small>`;
@@ -986,16 +1099,29 @@ document.querySelector('#edit').onclick = () => {
     if (e.key==='Escape') matches.hidden = true;
   };
   document.addEventListener('click',e=>{if (!e.target.closest('#lookup')) matches.hidden = true;});
+  for (const button of $('weather').querySelectorAll('button')) {
+    button.onclick = () => {
+      const hash = '#map-'+button.dataset.mode;
+      if (location.hash!==hash) location.hash = hash;
+    };
+  }
   function view() {
-    const detail = location.hash.match(/^#map-([1-8])$/);
-    const open = location.hash==='#map' || !!detail;
+    const hash = location.hash.replace(/^#map-([1-8])$/, '#map-rain-$1');
+    const match = hash.match(/^#map-(sun|rain)(?:-([1-8]))?$/);
+    const mode = match?.[1];
+    const detail = Number(match?.[2]);
+    const open = hash==='#map' || !!mode;
     guide.hidden = !open;
     $('ticketView').hidden = open;
     document.body.classList.toggle('mapOpen',open);
     $('showMap').setAttribute('aria-pressed',open);
     $('showTicket').setAttribute('aria-pressed',!open);
     if (open) {
-      $('overview').hidden = !!detail;
+      $('weather').classList.toggle('choosing',!mode);
+      for (const b of $('weather').querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.mode===mode);
+      if (mode && route!=='#map-'+mode) switchMap(mode);
+      if (detail>areas?.length) { location.replace(route); return; }
+      $('overview').hidden = !mode || !!detail;
       $('booths').hidden = !detail;
       $('mapDate').hidden = !!detail;
       $('backMap').hidden = !detail;
@@ -1003,7 +1129,7 @@ document.querySelector('#edit').onclick = () => {
       find.value = '';
       if (detail) {
         directory.before($('lookup'));
-        selectArea(Number(detail[1])-1);
+        selectArea(detail-1);
       } else $('campusSearch').append($('lookup'));
       document.fonts.ready.then(fitText);
     }
@@ -1012,7 +1138,7 @@ document.querySelector('#edit').onclick = () => {
   $('showTicket').onclick = () => location.hash = '';
   $('showMap').onclick = () => location.hash = 'map';
   $('backMap').onclick = () => {
-    history.replaceState(null,'','#map');
+    history.replaceState(null,'',route);
     view();
   };
   window.addEventListener('hashchange',view);
